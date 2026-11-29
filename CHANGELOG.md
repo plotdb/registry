@@ -1,5 +1,13 @@
 # Change Logs
 
+## v0.0.15
+
+ - move `@zbryikt/template`, `@plotdb/guides` and `livescript` to devDependencies.
+   they are only used by the dev server ( `npm start` ) and the build, but as runtime
+   dependencies they pulled old i18next ( via @zbryikt/template ) into every consumer.
+ - upgrade `js-yaml` to `^4.3.2` ( vulnerability in <= 4.3.1 ).
+
+
 ## v0.0.14
 
  - features:
