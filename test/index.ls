@@ -255,6 +255,28 @@ Promise.resolve!
       <[v1.2.3 1.2.3 dist/v1.2.3 src/v1.2.3 dist/latest]>.map(tv),
       ["1.2.3", "1.2.3", "1.2.3", null, null]
 
+  # ---- untar: npm / github tarballs ( gzip, single top-level dir stripped ) ----
+  .then ->
+    require! <[child_process]>
+    unbox = require "../src/unbox.ls"
+    src = "#root/untar-src"
+    fs.ensure-dir-sync "#src/package/sub"
+    fs.write-file-sync "#src/package/index.min.js", "main"
+    fs.write-file-sync "#src/package/sub/a.js", "sub"
+    # COPYFILE_DISABLE: keep macOS tar from adding `._*` entries
+    env = {} <<< process.env <<< {COPYFILE_DISABLE: 1}
+    child_process.exec-file-sync \tar, <[-czf ../pkg.tgz package]>, {cwd: src, env}
+    child_process.exec-file-sync \tar, <[-cf ../pkg.tar package]>, {cwd: src, env}
+    # providers create `path.base.version` before calling untar
+    <[gz plain bad]>.map -> fs.ensure-dir-sync "#root/untar-#it"
+    read = (dir) -> [fs.readdir-sync(dir).sort!] ++ <[index.min.js sub/a.js]>.map -> try fs.read-file-sync("#dir/#it").toString! catch e => null
+    unbox.untar {path: {base: {version: "#root/untar-gz"}}, buf: fs.read-file-sync "#root/pkg.tgz"}
+      .then -> eq "untar: gzip tarball, top dir stripped", read("#root/untar-gz"), [<[index.min.js sub]>, \main, \sub]
+      .then -> unbox.untar {path: {base: {version: "#root/untar-plain"}}, buf: fs.read-file-sync "#root/pkg.tar"}
+      .then -> eq "untar: plain tarball", read("#root/untar-plain"), [<[index.min.js sub]>, \main, \sub]
+      .then -> unbox.untar {path: {base: {version: "#root/untar-bad"}}, buf: Buffer.from("not a tarball")}
+      .then (-> eq "untar: invalid archive rejects", \resolved, \rejected), (-> eq "untar: invalid archive rejects", \rejected, \rejected)
+
   .then ->
     console.log if failed => "\n#failed test(s) FAILED" else "\nall tests passed"
     process.exit if failed => 1 else 0

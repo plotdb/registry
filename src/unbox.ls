@@ -1,4 +1,4 @@
-require! <[yauzl tar pthk stream]>
+require! <[yauzl tar pthk]>
 fs = require "fs-extra"
 
 unzip = ({path, buf}) ->
@@ -20,12 +20,8 @@ unzip = ({path, buf}) ->
     fs.ensure-dir desdir
       .then -> rs.pipe fs.createWriteStream(desfile)
 
-untar = ({path, buf}) ->
-  stream.Readable.from buf
-    .pipe ws = tar.x strip: 1, cwd: path.base.version
-  (res, rej) <- new Promise _
-  ws.on \close, -> res!
-  ws.on \error, -> rej it
+# tar >= 8: `x` takes the archive as `input` ( gzip detected ) and returns a promise
+untar = ({path, buf}) -> tar.x {input: buf, strip: 1, cwd: path.base.version}
 
 
 module.exports = {unzip, untar}
