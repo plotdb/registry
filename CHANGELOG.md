@@ -1,5 +1,15 @@
 # Change Logs
 
+## v0.0.16
+
+ - upgrade `tar` to `^8.0.5`. every 7.x release is affected by high severity advisories
+   ( symlink / linkpath escapes, PAX header injection ... ) fixed only in 8.0.
+   tar 8 has a new promise based API, so `untar` passes the tarball as `input` instead of
+   piping a stream into `tar.x`.
+ - require node >= 22 ( required by tar 8 ).
+ - test: untar with gzip / plain / invalid tarballs.
+
+
 ## v0.0.15
 
  - move `@zbryikt/template`, `@plotdb/guides` and `livescript` to devDependencies.
